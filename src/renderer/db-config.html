@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration Base de Données - MedCareSO</title>
+    <link rel="stylesheet" href="css/license.css">
+    <style>
+        body {
+            overflow-y: auto !important;
+            min-height: 100vh;
+        }
+        
+        .license-container {
+            overflow-y: auto;
+            max-height: 100vh;
+            align-items: flex-start;
+            padding: clamp(18px, 3vw, 28px);
+        }
+
+        .db-config-container {
+            width: min(100%, 680px);
+            padding: clamp(22px, 4vw, 30px);
+            margin: 0 auto;
+            max-height: none;
+            overflow: visible;
+        }
+        
+        .db-config-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .db-config-header h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .db-config-header p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: var(--light-bg);
+            border-radius: 8px;
+        }
+
+        .form-section h3 {
+            color: var(--text-dark);
+            font-size: 16px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+        }
+
+        .radio-option:hover {
+            border-color: var(--primary-color);
+        }
+
+        .radio-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(0, 102, 204, 0.05);
+        }
+
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .radio-label {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .radio-label strong {
+            color: var(--text-dark);
+        }
+
+        .radio-label small {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        .mariadb-config {
+            display: none;
+        }
+
+        .mariadb-config.visible {
+            display: block;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .test-connection-btn {
+            margin-top: 15px;
+            background: #17a2b8;
+        }
+
+        .test-connection-btn:hover {
+            background: #138496;
+        }
+
+        .connection-status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+
+        .connection-status.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .connection-status.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b3d7ff;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            color: #004085;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-box p {
+            color: #004085;
+            font-size: 13px;
+            margin: 5px 0;
+        }
+
+        .info-box code {
+            background: #cce5ff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .current-config {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .current-config h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .current-config p {
+            color: #856404;
+            font-size: 13px;
+        }
+
+        @media (max-width: 720px) {
+            .radio-group,
+            .form-row {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .db-config-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="license-container">
+        <div class="license-box db-config-container">
+            <div class="db-config-header">
+                <h1>🗄️ Configuration Base de Données</h1>
+                <p>Configurez le mode de stockage des données</p>
+            </div>
+
+            <!-- Configuration actuelle -->
+            <div class="current-config" id="current-config">
+                <h4>📊 Configuration Actuelle</h4>
+                <p><strong>Mode:</strong> <span id="current-mode">-</span></p>
+                <p><strong>Serveur:</strong> <span id="current-server">-</span></p>
+            </div>
+
+            <form id="db-config-form">
+                <!-- Choix du type de DB -->
+                <div class="form-section">
+                    <h3>📦 Type de Base de Données</h3>
+                    
+                    <div class="radio-group">
+                        <label class="radio-option selected" id="option-sqlite">
+                            <input type="radio" name="dbType" value="sqlite" checked>
+                            <div class="radio-label">
+                                <strong>💻 SQLite (Local)</strong>
+                                <small>Un seul PC - Simple et rapide</small>
+                            </div>
+                        </label>
+                        
+                        <label class="radio-option" id="option-mariadb">
+                            <input type="radio" name="dbType" value="mariadb">
+                            <div class="radio-label">
+                                <strong>🌐 MariaDB (Réseau)</strong>
+                                <small>Plusieurs PC - Multi-postes</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Configuration MariaDB -->
+                <div class="mariadb-config" id="mariadb-config">
+                    <div class="info-box">
+                        <h4>ℹ️ Information Importante</h4>
+                        <p>Pour le mode multi-postes, vous devez avoir un serveur MariaDB installé sur le PC principal.</p>
+                        <p>Le PC principal doit avoir une adresse IP fixe sur le réseau local (ex: <code>192.168.1.100</code>)</p>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🔧 Paramètres de Connexion</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="db-host">Adresse IP du Serveur *</label>
+                                <input type="text" id="db-host" class="form-control" 
+                                       placeholder="192.168.1.100" value="localhost">
+                                <small>L'IP du PC où MariaDB est installé</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="db-port">Port</label>
+                                <input type="number" id="db-port" class="form-control" 
+                                       placeholder="3306" value="3306">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="db-name">Nom de la Base de Données</label>
+                            <input type="text" id="db-name" class="form-control" 
+                                   placeholder="physiocare" value="physiocare">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="db-user">Utilisateur *</label>
+                                <input type="text" id="db-user" class="form-control" 
+                                       placeholder="physiocare_user" value="physiocare_user">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="db-password">Mot de passe *</label>
+                                <input type="password" id="db-password" class="form-control" 
+                                       placeholder="Mot de passe MariaDB">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-info test-connection-btn" id="btn-test">
+                            🔌 Tester la Connexion
+                        </button>
+
+                        <div class="connection-status" id="connection-status"></div>
+                    </div>
+                </div>
+
+                <div id="config-message" class="message hidden"></div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel" style="flex: 1;">
+                        ← Retour
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="flex: 2;">
+                        💾 Enregistrer et Redémarrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Elements
+        const form = document.getElementById('db-config-form');
+        const radioSqlite = document.querySelector('input[value="sqlite"]');
+        const radioMariadb = document.querySelector('input[value="mariadb"]');
+        const mariadbConfig = document.getElementById('mariadb-config');
+        const optionSqlite = document.getElementById('option-sqlite');
+        const optionMariadb = document.getElementById('option-mariadb');
+        const btnTest = document.getElementById('btn-test');
+        const connectionStatus = document.getElementById('connection-status');
+        const messageEl = document.getElementById('config-message');
+
+        // Load current config
+        async function loadCurrentConfig() {
+            try {
+                const config = await window.api.dbConfig.get();
+                
+                // Update current config display
+                document.getElementById('current-mode').textContent = 
+                    config.type === 'mariadb' ? 'MariaDB (Réseau)' : 'SQLite (Local)';
+                document.getElementById('current-server').textContent = 
+                    config.type === 'mariadb' ? `${config.mariadb.host}:${config.mariadb.port}` : 'Local (ce PC)';
+
+                // Set form values
+                if (config.type === 'mariadb') {
+                    radioMariadb.checked = true;
+                    optionMariadb.classList.add('selected');
+                    optionSqlite.classList.remove('selected');
+                    mariadbConfig.classList.add('visible');
+                    
+                    document.getElementById('db-host').value = config.mariadb.host || 'localhost';
+                    document.getElementById('db-port').value = config.mariadb.port || 3306;
+                    document.getElementById('db-name').value = config.mariadb.database || 'physiocare';
+                    document.getElementById('db-user').value = config.mariadb.user || 'physiocare_user';
+                    document.getElementById('db-password').value = config.mariadb.password || '';
+                }
+            } catch (e) {
+                console.log('No existing config');
+            }
+        }
+
+        // Initialize
+        loadCurrentConfig();
+
+        // Radio change handlers
+        radioSqlite.addEventListener('change', () => {
+            optionSqlite.classList.add('selected');
+            optionMariadb.classList.remove('selected');
+            mariadbConfig.classList.remove('visible');
+        });
+
+        radioMariadb.addEventListener('change', () => {
+            optionMariadb.classList.add('selected');
+            optionSqlite.classList.remove('selected');
+            mariadbConfig.classList.add('visible');
+        });
+
+        // Click handlers for radio options
+        optionSqlite.addEventListener('click', () => {
+            radioSqlite.checked = true;
+            radioSqlite.dispatchEvent(new Event('change'));
+        });
+
+        optionMariadb.addEventListener('click', () => {
+            radioMariadb.checked = true;
+            radioMariadb.dispatchEvent(new Event('change'));
+        });
+
+        // Test connection
+        btnTest.addEventListener('click', async () => {
+            const config = {
+                host: document.getElementById('db-host').value.trim(),
+                port: parseInt(document.getElementById('db-port').value) || 3306,
+                database: document.getElementById('db-name').value.trim(),
+                user: document.getElementById('db-user').value.trim(),
+                password: document.getElementById('db-password').value
+            };
+
+            if (!config.host || !config.user) {
+                showStatus('error', '❌ Veuillez remplir l\'adresse IP et l\'utilisateur');
+                return;
+            }
+
+            btnTest.disabled = true;
+            btnTest.textContent = '⏳ Test en cours...';
+
+            try {
+                const result = await window.api.dbConfig.testConnection(config);
+                
+                if (result.success) {
+                    showStatus('success', '✅ Connexion réussie! La base de données est accessible.');
+                } else {
+                    showStatus('error', '❌ Échec de connexion: ' + result.error);
+                }
+            } catch (error) {
+                showStatus('error', '❌ Erreur: ' + error.message);
+            }
+
+            btnTest.disabled = false;
+            btnTest.textContent = '🔌 Tester la Connexion';
+        });
+
+        // Form submit
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const dbType = document.querySelector('input[name="dbType"]:checked').value;
+            
+            let config = {
+                type: dbType
+            };
+
+            if (dbType === 'mariadb') {
+                config.mariadb = {
+                    host: document.getElementById('db-host').value.trim(),
+                    port: parseInt(document.getElementById('db-port').value) || 3306,
+                    database: document.getElementById('db-name').value.trim(),
+                    user: document.getElementById('db-user').value.trim(),
+                    password: document.getElementById('db-password').value
+                };
+
+                if (!config.mariadb.host || !config.mariadb.user) {
+                    showMessage('error', '❌ Veuillez remplir tous les champs obligatoires');
+                    return;
+                }
+            }
+
+            showMessage('loading', '⏳ Sauvegarde de la configuration...');
+
+            try {
+                const result = await window.api.dbConfig.save(config);
+                
+                if (result.success) {
+                    showMessage('success', '✅ Configuration sauvegardée! L\'application va redémarrer...');
+                    
+                    // Restart app after 2 seconds
+                    setTimeout(() => {
+                        window.api.dbConfig.restart();
+                    }, 2000);
+                } else {
+                    showMessage('error', '❌ Erreur: ' + result.error);
+                }
+            } catch (error) {
+                showMessage('error', '❌ Erreur: ' + error.message);
+            }
+        });
+
+        // Cancel button
+        document.getElementById('btn-cancel').addEventListener('click', () => {
+            window.api.dbConfig.cancel();
+        });
+
+        function showStatus(type, message) {
+            connectionStatus.className = 'connection-status ' + type;
+            connectionStatus.textContent = message;
+        }
+
+        function showMessage(type, message) {
+            messageEl.textContent = message;
+            messageEl.className = 'message ' + type;
+            messageEl.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

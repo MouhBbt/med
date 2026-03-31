@@ -1,0 +1,7 @@
+Erreur recuperation types analyses: Error: Table 'physiocare.analysis_types' doesn't exist
+at PromisePool.execute (C Users\Morsi Store DZ\Desktop\project medical\node_modules\mysql2\lib\promise\pool.js:54:22)
+at Module.query (file C:/Users/Morsi%20Store%20DZ/Desktop/project%20medical/src/main/database-mariadb.js:1151:29)
+at query (file C:/Users/Morsi%20Store%20DZ/Desktop/project%20medical/src/main/database-unified.js:81:19)
+at file C:/Users/Morsi%20Store%20DZ/Desktop/project%20medical/src/main/handlers/analysis-handler.js:167:27
+at WebContents.<anonymous> (node:electron/js2c/browser_init:2:77979)
+at WebContents.emit (node:events:517:28)

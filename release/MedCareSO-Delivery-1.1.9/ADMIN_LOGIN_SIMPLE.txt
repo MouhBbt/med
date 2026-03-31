@@ -1,0 +1,14 @@
+﻿MedCareSO default login accounts
+
+Admin:
+- username: admin
+- password: admin2024
+
+Super admin:
+- username: superadmin
+- password: MedPro@2024!
+
+Recommendation:
+- log in once
+- change the password immediately
+- keep this file private
